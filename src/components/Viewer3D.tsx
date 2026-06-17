@@ -1,8 +1,9 @@
 import { Bounds, ContactShadows, Edges, Environment, Grid, OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Move3D, Rotate3D, ScanSearch } from "lucide-react";
-import { memo, useMemo } from "react";
+import { Focus, Move3D, Rotate3D } from "lucide-react";
+import { memo, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { buildPrismMesh } from "../lib/geometry";
 import type { ThemeMode } from "../store/prismStore";
 import type { GeometryStatsResult, PrismParameters } from "../types/geometry";
@@ -15,6 +16,15 @@ interface Viewer3DProps {
 
 export function Viewer3D({ parameters, stats, theme }: Viewer3DProps) {
   const isDark = theme === "dark";
+  const [isAutoRotating, setIsAutoRotating] = useState(false);
+  const [isLaidDown, setIsLaidDown] = useState(false);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const floorY = isLaidDown ? -Math.max(stats.bottomSquareSide, stats.topSquareSide) / 2 - 1 : -stats.height / 2 - 1;
+
+  function resetView() {
+    controlsRef.current?.reset();
+    setIsAutoRotating(false);
+  }
 
   return (
     <section className="viewer-shell">
@@ -24,14 +34,26 @@ export function Viewer3D({ parameters, stats, theme }: Viewer3DProps) {
           <strong>{parameters.kind === "straight" ? "Prisma Octogonal Recto" : "Prisma Octogonal Troncoconico"}</strong>
         </div>
         <div className="viewer-tools" aria-label="Controles del visor">
-          <button type="button" title="Rotar">
+          <button
+            type="button"
+            title={isAutoRotating ? "Detener rotacion" : "Rotacion automatica"}
+            className={isAutoRotating ? "active" : ""}
+            onClick={() => setIsAutoRotating((current) => !current)}
+            aria-pressed={isAutoRotating}
+          >
             <Rotate3D size={16} />
           </button>
-          <button type="button" title="Pan">
+          <button
+            type="button"
+            title={isLaidDown ? "Ver pieza vertical" : "Ver pieza acostada"}
+            className={isLaidDown ? "active" : ""}
+            onClick={() => setIsLaidDown((current) => !current)}
+            aria-pressed={isLaidDown}
+          >
             <Move3D size={16} />
           </button>
-          <button type="button" title="Zoom">
-            <ScanSearch size={16} />
+          <button type="button" title="Centrar pieza" onClick={resetView}>
+            <Focus size={16} />
           </button>
         </div>
       </div>
@@ -50,10 +72,12 @@ export function Viewer3D({ parameters, stats, theme }: Viewer3DProps) {
           />
           <directionalLight intensity={0.72} position={[-240, 160, -260]} />
           <Bounds fit clip observe margin={1.75}>
-            <PrismModel parameters={parameters} />
+            <group rotation={[0, 0, isLaidDown ? Math.PI / 2 : 0]}>
+              <PrismModel parameters={parameters} />
+            </group>
           </Bounds>
           <Grid
-            position={[0, -stats.height / 2 - 1, 0]}
+            position={[0, floorY, 0]}
             args={[520, 520]}
             cellSize={20}
             sectionSize={80}
@@ -69,10 +93,23 @@ export function Viewer3D({ parameters, stats, theme }: Viewer3DProps) {
             scale={520}
             blur={2.6}
             far={stats.height + 100}
-            position={[0, -stats.height / 2 - 0.5, 0]}
+            position={[0, floorY + 0.5, 0]}
           />
           <Environment preset="studio" />
-          <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={120} maxDistance={900} />
+          <OrbitControls
+            ref={controlsRef}
+            makeDefault
+            enableDamping
+            enablePan
+            autoRotate={isAutoRotating}
+            autoRotateSpeed={1.35}
+            dampingFactor={0.08}
+            minDistance={120}
+            maxDistance={900}
+            minPolarAngle={0.01}
+            maxPolarAngle={Math.PI - 0.01}
+            screenSpacePanning
+          />
         </Canvas>
       </div>
 

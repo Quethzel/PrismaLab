@@ -470,6 +470,12 @@ button:disabled {
   border: 1px solid var(--border);
 }
 
+.viewer-tools button.active {
+  color: #ffffff;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
 .viewer-canvas {
   position: relative;
   min-height: 0;

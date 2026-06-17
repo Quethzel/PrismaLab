@@ -107,14 +107,14 @@ export function Sidebar({ onExport, isExporting }: SidebarProps) {
               className={watchedMode === "topSide" ? "active" : ""}
               onClick={switchToTopSideMode}
             >
-              Modo A
+              Lado superior
             </button>
             <button
               type="button"
               className={watchedMode === "angle" ? "active" : ""}
               onClick={switchToAngleMode}
             >
-              Modo B
+              Angulo lateral
             </button>
           </div>
 
