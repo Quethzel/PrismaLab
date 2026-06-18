@@ -67,9 +67,16 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   min-width: 320px;
-  min-height: 100vh;
   margin: 0;
   background:
     linear-gradient(180deg, var(--app-bg-soft), var(--app-bg)),
@@ -92,8 +99,10 @@ button:disabled {
 
 .app {
   display: grid;
-  grid-template-rows: 68px minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-rows: 64px minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .app-header {
@@ -211,16 +220,21 @@ button:disabled {
 .workspace {
   display: grid;
   grid-template-columns: minmax(318px, 30%) minmax(0, 1fr);
+  height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
-  padding: 20px;
-  overflow: auto;
+  min-height: 0;
+  padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-right: 1px solid rgba(201, 204, 194, 0.8);
   border-color: color-mix(in srgb, var(--border-strong) 80%, transparent);
   background: var(--sidebar-bg);
@@ -228,7 +242,7 @@ button:disabled {
 
 .parameter-section {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .parameter-section h2 {
@@ -255,7 +269,7 @@ button:disabled {
 .segmented-control button,
 .mode-row button {
   min-width: 0;
-  min-height: 34px;
+  min-height: 32px;
   color: var(--muted);
   background: transparent;
   border: 0;
@@ -273,7 +287,7 @@ button:disabled {
 
 .number-field {
   display: grid;
-  gap: 7px;
+  gap: 6px;
 }
 
 .field-label {
@@ -293,7 +307,7 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 42px;
   align-items: center;
-  min-height: 40px;
+  min-height: 38px;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -304,7 +318,7 @@ button:disabled {
 .input-shell input {
   width: 100%;
   min-width: 0;
-  height: 38px;
+  height: 36px;
   padding: 0 12px;
   color: var(--text);
   background: transparent;
@@ -340,10 +354,10 @@ button:disabled {
 
 .result-card {
   display: grid;
-  min-height: 68px;
+  min-height: 60px;
   align-content: space-between;
   gap: 8px;
-  padding: 11px;
+  padding: 10px;
   color: inherit;
   text-align: left;
   background: var(--surface);
@@ -393,9 +407,9 @@ button:disabled {
 
 .sidebar-footer {
   display: grid;
-  gap: 9px;
+  gap: 7px;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 2px;
 }
 
 .export-button {
@@ -412,6 +426,7 @@ button:disabled {
 .viewer-frame {
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   padding: 20px;
 }
 
@@ -420,7 +435,7 @@ button:disabled {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
-  min-height: 520px;
+  min-height: 0;
   overflow: hidden;
   background: var(--app-bg-soft);
   border: 1px solid color-mix(in srgb, var(--border-strong) 86%, transparent);
@@ -509,6 +524,9 @@ button:disabled {
 
   .workspace {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 47%) minmax(0, 53%);
+    height: 100%;
+    overflow: hidden;
   }
 
   .sidebar {
@@ -518,7 +536,7 @@ button:disabled {
   }
 
   .viewer-frame {
-    min-height: 520px;
+    min-height: 0;
     padding: 14px;
   }
 }

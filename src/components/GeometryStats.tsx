@@ -24,12 +24,6 @@ export function GeometryStats({ stats }: GeometryStatsProps) {
           value: formatMm(stats.bottomFaceWidth),
           help: "Longitud de cada una de las ocho caras del octagono resultante.",
         },
-        {
-          id: "height",
-          label: "Altura",
-          value: formatMm(stats.height),
-          help: "Distancia vertical total de la pieza entre la base inferior y la cara superior.",
-        },
       ];
     }
 
@@ -58,16 +52,14 @@ export function GeometryStats({ stats }: GeometryStatsProps) {
         value: `${roundMm(stats.taperAngle)} grados`,
         help: "Inclinacion lateral de la pieza respecto al eje vertical, derivada de la reduccion y la altura.",
       },
-      {
-        id: "height",
-        label: "Altura",
-        value: formatMm(stats.height),
-        help: "Distancia vertical total de la pieza entre la base inferior y la cara superior.",
-      },
     ];
   }, [isStraight, stats]);
-  const [selectedId, setSelectedId] = useState(cards[0]?.id ?? "");
-  const selectedHelp = cards.find((card) => card.id === selectedId) ?? cards[0];
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedHelp = cards.find((card) => card.id === selectedId);
+
+  function toggleSelection(id: string) {
+    setSelectedId((currentId) => (currentId === id ? null : id));
+  }
 
   return (
     <>
@@ -78,15 +70,17 @@ export function GeometryStats({ stats }: GeometryStatsProps) {
             key={card.id}
             label={card.label}
             value={card.value}
-            isSelected={selectedHelp.id === card.id}
-            onSelect={setSelectedId}
+            isSelected={selectedId === card.id}
+            onSelect={toggleSelection}
           />
         ))}
       </div>
-      <div className="stats-help" aria-live="polite">
-        <strong>{selectedHelp.label}</strong>
-        <p>{selectedHelp.help}</p>
-      </div>
+      {selectedHelp ? (
+        <div className="stats-help" aria-live="polite">
+          <strong>{selectedHelp.label}</strong>
+          <p>{selectedHelp.help}</p>
+        </div>
+      ) : null}
     </>
   );
 }
