@@ -11,6 +11,12 @@ export interface PrismParameters {
   taperMode: TaperMode;
 }
 
+export interface WedgeParameters {
+  length: number;
+  width: number;
+  minThickness: number;
+}
+
 export interface OctagonProfile {
   squareSide: number;
   cutDistance: number;
@@ -29,6 +35,15 @@ export interface GeometryStatsResult {
   topFaceWidth: number;
   sideReduction: number;
   taperAngle: number;
+}
+
+export interface WedgeStatsResult {
+  length: number;
+  width: number;
+  minThickness: number;
+  thicknessDelta: number;
+  maxThickness: number;
+  angle: number;
 }
 
 export interface MeshPayload {

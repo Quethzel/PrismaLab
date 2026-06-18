@@ -346,6 +346,66 @@ button:disabled {
   line-height: 1.35;
 }
 
+.wedge-input-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.wedge-field {
+  gap: 5px;
+}
+
+.wedge-field .input-shell {
+  min-height: 34px;
+}
+
+.wedge-field .input-shell input {
+  height: 32px;
+  font-size: 13px;
+}
+
+.wedge-output-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.wedge-value {
+  display: grid;
+  min-width: 0;
+  min-height: 54px;
+  align-content: space-between;
+  gap: 7px;
+  padding: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.wedge-value span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.wedge-value strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 760;
+  line-height: 1.1;
+}
+
+.wedge-note {
+  margin: 0;
+  padding: 10px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.42;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -547,6 +607,10 @@ button:disabled {
   }
 
   .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wedge-output-grid {
     grid-template-columns: 1fr;
   }
 

@@ -56,3 +56,11 @@ export const prismFormSchema = z
   });
 
 export type PrismFormValues = z.infer<typeof prismFormSchema>;
+
+export const wedgeFormSchema = z.object({
+  length: positiveMm,
+  width: positiveMm,
+  minThickness: positiveMm,
+});
+
+export type WedgeFormValues = z.infer<typeof wedgeFormSchema>;

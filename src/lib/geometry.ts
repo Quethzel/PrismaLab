@@ -1,4 +1,11 @@
-import type { GeometryStatsResult, MeshPayload, OctagonProfile, PrismParameters } from "../types/geometry";
+import type {
+  GeometryStatsResult,
+  MeshPayload,
+  OctagonProfile,
+  PrismParameters,
+  WedgeParameters,
+  WedgeStatsResult,
+} from "../types/geometry";
 
 const CUT_FACTOR = 0.2928932188134524;
 const FACE_FACTOR = 0.41421356237309515;
@@ -72,6 +79,17 @@ export function getGeometryStats(parameters: PrismParameters): GeometryStatsResu
     topFaceWidth: top.faceWidth,
     sideReduction: Math.max(0, (parameters.bottomSide - topSquareSide) / 2),
     taperAngle: resolveTaperAngle(parameters),
+  };
+}
+
+export function getWedgeStats(wedge: WedgeParameters, taperAngle: number): WedgeStatsResult {
+  const thicknessDelta = wedge.length * Math.tan(degreesToRadians(taperAngle));
+
+  return {
+    ...wedge,
+    angle: taperAngle,
+    thicknessDelta,
+    maxThickness: wedge.minThickness + thicknessDelta,
   };
 }
 

@@ -3,13 +3,15 @@ import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { Viewer3D } from "./components/Viewer3D";
 import { exportPrismSheet } from "./lib/pdf";
-import { getGeometryStats } from "./lib/geometry";
+import { getGeometryStats, getWedgeStats } from "./lib/geometry";
 import { usePrismStore } from "./store/prismStore";
 
 export default function App() {
   const parameters = usePrismStore((state) => state.parameters);
+  const wedge = usePrismStore((state) => state.wedge);
   const theme = usePrismStore((state) => state.theme);
   const stats = useMemo(() => getGeometryStats(parameters), [parameters]);
+  const wedgeStats = useMemo(() => getWedgeStats(wedge, stats.taperAngle), [stats.taperAngle, wedge]);
   const viewerRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -27,7 +29,7 @@ export default function App() {
     setIsExporting(true);
 
     try {
-      await exportPrismSheet(viewerElement, parameters, stats);
+      await exportPrismSheet(viewerElement, parameters, stats, parameters.kind === "tapered" ? wedgeStats : undefined);
     } finally {
       setIsExporting(false);
     }

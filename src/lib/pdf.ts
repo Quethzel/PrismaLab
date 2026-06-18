@@ -1,12 +1,13 @@
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import type { GeometryStatsResult, PrismParameters } from "../types/geometry";
+import type { GeometryStatsResult, PrismParameters, WedgeStatsResult } from "../types/geometry";
 import { roundMm } from "./geometry";
 
 export async function exportPrismSheet(
   viewerElement: HTMLElement,
   parameters: PrismParameters,
   stats: GeometryStatsResult,
+  wedgeStats?: WedgeStatsResult,
 ) {
   const canvas = await html2canvas(viewerElement, {
     backgroundColor: "#f8f8f5",
@@ -18,11 +19,16 @@ export async function exportPrismSheet(
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 18;
   const contentWidth = pageWidth - margin * 2;
+  const generatedAt = new Date();
   const date = new Intl.DateTimeFormat("es-MX", {
     year: "numeric",
     month: "long",
     day: "numeric",
-  }).format(new Date());
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(generatedAt);
 
   doc.setFillColor("#f8f8f5");
   doc.rect(0, 0, 210, 297, "F");
@@ -60,36 +66,69 @@ export async function exportPrismSheet(
     ["Angulo", `${roundMm(stats.taperAngle)} grados`],
   ]);
 
+  if (parameters.kind === "tapered" && wedgeStats) {
+    drawSection(
+      doc,
+      "Cuña PLA para jig de sierra",
+      margin,
+      214,
+      [
+        ["Largo", formatMm(wedgeStats.length)],
+        ["Ancho", formatMm(wedgeStats.width)],
+        ["Espesor minimo", formatMm(wedgeStats.minThickness)],
+        ["Espesor maximo", formatMm(wedgeStats.maxThickness)],
+        ["Diferencia", formatMm(wedgeStats.thicknessDelta)],
+        ["Angulo lateral", `${roundMm(wedgeStats.angle)} grados`],
+        ["Ubicacion", "Entre tope lateral y prisma"],
+      ],
+      { rowGap: 7, valueOffset: 44, fontSize: 7.5 },
+    );
+  }
+
   doc.setDrawColor("#dedfd8");
-  doc.line(margin, 238, pageWidth - margin, 238);
+  const footerY = parameters.kind === "tapered" && wedgeStats ? 276 : 238;
+  doc.line(margin, footerY, pageWidth - margin, footerY);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor("#74776f");
   doc.text(
     "Ficha generada para exploracion geometrica y validacion previa a fabricacion fisica.",
     margin,
-    249,
+    footerY + 11,
     { maxWidth: contentWidth },
   );
 
-  doc.save(`PrismaLab-${labelForKind(parameters.kind).replace(/\s+/g, "-")}.pdf`);
+  doc.save(
+    `PrismaLab-${labelForKind(parameters.kind).replace(/\s+/g, "-")}-${formatFileTimestamp(generatedAt)}.pdf`,
+  );
 }
 
-function drawSection(doc: jsPDF, title: string, x: number, y: number, rows: Array<[string, string]>) {
+function drawSection(
+  doc: jsPDF,
+  title: string,
+  x: number,
+  y: number,
+  rows: Array<[string, string]>,
+  options: { rowGap?: number; valueOffset?: number; fontSize?: number } = {},
+) {
+  const rowGap = options.rowGap ?? 9;
+  const valueOffset = options.valueOffset ?? 42;
+  const fontSize = options.fontSize ?? 8;
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.setTextColor("#202120");
   doc.text(title, x, y);
 
   rows.forEach(([label, value], index) => {
-    const rowY = y + 10 + index * 9;
+    const rowY = y + 10 + index * rowGap;
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
+    doc.setFontSize(fontSize);
     doc.setTextColor("#74776f");
     doc.text(label, x, rowY);
     doc.setFont("helvetica", "bold");
     doc.setTextColor("#202120");
-    doc.text(value, x + 42, rowY);
+    doc.text(value, x + valueOffset, rowY);
   });
 }
 
@@ -99,4 +138,15 @@ function labelForKind(kind: PrismParameters["kind"]) {
 
 function formatMm(value: number) {
   return `${roundMm(value)} mm`;
+}
+
+function formatFileTimestamp(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+
+  return `${year}-${month}-${day}_${hours}-${minutes}-${seconds}`;
 }

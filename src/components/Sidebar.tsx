@@ -9,6 +9,7 @@ import type { PrismParameters } from "../types/geometry";
 import { ExportButton } from "./ExportButton";
 import { GeometryStats } from "./GeometryStats";
 import { ParameterSection } from "./ParameterSection";
+import { WedgeSetup } from "./WedgeSetup";
 
 interface SidebarProps {
   onExport: () => void;
@@ -142,6 +143,8 @@ export function Sidebar({ onExport, isExporting }: SidebarProps) {
       <ParameterSection title="Resultados geometricos">
         <GeometryStats stats={stats} />
       </ParameterSection>
+
+      {watchedKind === "tapered" ? <WedgeSetup angle={stats.taperAngle} /> : null}
 
       <div className="sidebar-footer">
         <ExportButton onExport={onExport} isExporting={isExporting} />
