@@ -1,8 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Ruler } from "lucide-react";
+import { Download, Ruler } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { useForm, useWatch, type UseFormRegisterReturn } from "react-hook-form";
 import { getWedgeStats, roundMm } from "../lib/geometry";
+import { exportWedgeProfileSvg } from "../lib/svg";
 import { wedgeFormSchema, type WedgeFormValues } from "../lib/validation";
 import { usePrismStore } from "../store/prismStore";
 import type { WedgeParameters } from "../types/geometry";
@@ -76,6 +77,11 @@ export function WedgeSetup({ angle }: WedgeSetupProps) {
         Cuña lateral atornillada entre el tope del jig y el prisma octogonal. No modifica la pieza;
         define el angulo de apoyo para el corte en sierra.
       </p>
+
+      <button className="wedge-export-button" type="button" onClick={() => exportWedgeProfileSvg(stats)}>
+        <Download size={15} />
+        Exportar SVG de cuña
+      </button>
     </ParameterSection>
   );
 }
