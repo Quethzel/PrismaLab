@@ -109,16 +109,18 @@ export function buildPrismMesh(parameters: PrismParameters): MeshPayload {
   const topCenter = positions.length / 3;
   positions.push(0, halfHeight, 0);
 
+  // Counter-clockwise when seen from outside, so the faces point outwards
+  // and are not culled by three.js (FrontSide).
   for (let i = 0; i < 8; i += 1) {
     const next = (i + 1) % 8;
-    indices.push(i, next, i + 8);
-    indices.push(next, next + 8, i + 8);
+    indices.push(i, i + 8, next);
+    indices.push(next, i + 8, next + 8);
   }
 
   for (let i = 0; i < 8; i += 1) {
     const next = (i + 1) % 8;
-    indices.push(bottomCenter, next, i);
-    indices.push(topCenter, i + 8, next + 8);
+    indices.push(bottomCenter, i, next);
+    indices.push(topCenter, next + 8, i + 8);
   }
 
   return {
