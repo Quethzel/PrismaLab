@@ -135,7 +135,7 @@ const PrismModel = memo(function PrismModel({ parameters }: { parameters: PrismP
 
   return (
     <mesh geometry={geometry} castShadow receiveShadow>
-      <meshStandardMaterial color="#d7b785" roughness={0.62} metalness={0.05} />
+      <meshStandardMaterial color="#d7b785" roughness={0.62} metalness={0.05} flatShading />
       <Edges color="#8b6f4e" threshold={18} />
     </mesh>
   );
